@@ -1,0 +1,66 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {runInNewContext} from 'node:vm';
+import {parseMenu} from './parse-menu.mjs';
+import {hydrateNutrition} from './refresh-menu.mjs';
+const require=createRequire(import.meta.url);
+const schedule=require('../meal-schedule.js'),browse=require('../menu-browse.js');
+const portions=require('../portions.js'),history=require('../food-history.js'),planner=require('../full-day-plan.js');
+const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
+const optionsCode=app.slice(app.indexOf('function locationOptions('),app.indexOf('function setupDiningHalls('));
+const escapeHtml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rice=(hallId,name='Rice')=>({id:hallId+'--rice',hallId,diningHall:hallId,name,meals:['Lunch'],calories:200,protein:4,carbs:40,fat:3,nutrition:'berkeley',servingGrams:100,station:'Bowl - Base'});
+test('location selector separates cafés and commons, supports old snapshots, and escapes names',()=>{
+  const options=runInNewContext(optionsCode+'locationOptions;',{escapeHtml});
+  const html=options([{id:'cafe-3',name:'Café 3'},{id:'gateway-cafe',name:'Gateway Café',kind:'campus-restaurant'},{id:'bad"',name:'<script>bad</script>',kind:'campus-restaurant'}]);
+  assert.match(html,/Dining commons/);assert.match(html,/Campus cafés &amp; restaurants/);
+  assert.match(html,/value="gateway-cafe"/);assert.match(html,/&lt;script&gt;/);
+  assert.doesNotMatch(html,/<script>|value="bad""/);
+});
+test('café schedules, filters and plans use only the selected location and published meals',()=>{
+  const first=rice('golden-bear-cafe'),second=rice('gateway-cafe');
+  second.meals=['Breakfast','Lunch'];
+  assert.deepEqual(schedule.mealsFor([first]),['Lunch']);
+  assert.deepEqual(schedule.mealsFor([second]),['Breakfast','Lunch']);
+  assert.deepEqual(schedule.defaultShares(['Lunch']),{Lunch:100});
+  assert.deepEqual(browse.browse([first,second].filter(f=>f.hallId==='golden-bear-cafe'),{query:'rice'}).items,[first]);
+  const plan=planner.build({foods:[first,second],hallId:'golden-bear-cafe',choices:{[first.id]:'Lunch',[second.id]:'Lunch'},enabled:['Lunch'],shares:{Lunch:100},goals:{calories:400,protein:8,carbs:80,fat:6},mode:'selected',category:()=> 'carb',grams:f=>f.servingGrams});
+  assert.deepEqual(plan.meals[0].rows.map(row=>row.food.id),[first.id]);
+  assert.deepEqual(schedule.mealsFor([]),[]);
+});
+test('café portion nutrition, location labels and weekly history survive menu changes',()=>{
+  const food=rice('gateway-cafe','Lemon Herb Rice');
+  const nutrition=portions.calculate(food,150,100);
+  const entry={id:food.id,hallId:food.hallId,name:food.name,weightGrams:150,nutrition,source:'dining'};
+  const state={logDay:'2026-12-01',log:[entry],history:{}};
+  history.rollover(state,'2026-12-02');
+  const saved=JSON.parse(JSON.stringify(state));
+  assert.equal(history.week(saved,saved.logDay,[{...food,calories:999}]).total.calories,300);
+  const recordCode=app.slice(app.indexOf('function historyRecord('),app.indexOf('function renderFoodHistory('));
+  const record=runInNewContext(recordCode+'historyRecord;',{foods:[]})(entry);
+  assert.equal(record.diningHall,'Gateway Café');assert.equal(record.weightGrams,150);
+  assert.equal(record.nutrition.calories,300);
+});
+test('café component notice appears for restaurants and empty menus never borrow foods',()=>{
+  const elements=new Map(),get=id=>{if(!elements.has(id))elements.set(id,{textContent:'',hidden:false});return elements.get(id);};
+  let selected='gateway-cafe';
+  const foods=[rice('gateway-cafe')];
+  const code=app.slice(app.indexOf('function renderHall()'),app.indexOf('function locationOptions('));
+  const context={$:get,menuSnapshot:{refreshedAt:'2026-12-01T18:00:00Z',diningHalls:[{id:'gateway-cafe',name:'Gateway Café',kind:'campus-restaurant'},{id:'cafe-3',name:'Café 3',kind:'dining-commons'}]},state:{hallId:selected},hallFoods:()=>foods.filter(f=>f.hallId===selected),hallName:()=>selected==='gateway-cafe'?'Gateway Café':'Café 3',CalFuelPortions:portions,isPreview:false,Date};
+  runInNewContext(code,context);context.renderHall();
+  assert.equal(get('locationNotice').hidden,false);assert.match(get('locationNotice').textContent,/base, protein, sides, and sauces/);
+  foods.length=0;context.renderHall();assert.match(get('hallStatus').textContent,/No menu was published/);
+  selected='cafe-3';context.state.hallId=selected;context.renderHall();assert.equal(get('locationNotice').hidden,true);
+});
+test('nutrition for identically named foods at different cafés uses separate source tuples',async()=>{
+  const makeRef=source=>({location:Buffer.from('/code/menus/'+source+'_20261201.xml').toString('base64'),recipeId:'10',menuId:'50',meal:'Lunch'});
+  const items=[{name:'Rice',sourceRefs:[makeRef('Golden_Bear_Cafe')]},{name:'Rice',sourceRefs:[makeRef('Gateway_Cafe')]}];
+  const facts=cal=>'<h5>Rice</h5><span class="serving-size">Serving Size: 100 g</span><div class="nutrition-details"><li><span>Calories (kcal):</span>'+cal+'</li><li><span>Total Lipid/Fat (g):</span>1</li><li><span>Carbohydrate (g):</span>20</li><li><span>Protein (g):</span>3</li></div>';
+  const stats=await hydrateNutrition(items,{fetchDetails:async ref=>facts(ref.location===items[0].sourceRefs[0].location?100:250)});
+  assert.equal(stats.requests,2);assert.deepEqual(items.map(f=>f.calories),[100,250]);
+  await hydrateNutrition([items[1]],{fetchDetails:async()=>{throw new Error('Missing café recipe');}});
+  assert.equal(items[1].nutrition,'unavailable');assert.equal(items[1].calories,null);
+  assert.equal(items[0].calories,100);
+});

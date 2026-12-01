@@ -87,3 +87,11 @@ For a previously downloaded official HTML snapshot, run `npm run refresh-menu --
 The deployable static bundle is in `dist/`. Run `npm run build` after changing code or environment values; it copies only public assets and bundles the Supabase SDK. `npm run preview` serves the last build. Deploy only `dist/`; do not serve the repository root after adding `.env`.
 
 Source: https://dining.berkeley.edu/menus/
+
+## Campus cafés and restaurants
+
+The location selector includes Golden Bear Café, Gateway Café, Local x Design, Qualcomm Café, and The Eateries at Student Union alongside the four dining commons. Menus, stations, calories, protein, carbs, fat, and serving sizes come from Berkeley’s official menu and recipe nutrition. Search, weighed portions in grams or ounces, meal planning, daily totals, and weekly history work for every supported location.
+
+Use **Where are you eating?** to choose a location. Only its published meals are available; cafés without dinner do not get an invented dinner slot. Record each component of a custom bowl separately, including the base, protein, sides, and sauces. Foods without an explicit serving weight support published serving counts instead. Missing nutrition stays unavailable and cannot enter automatic plans.
+
+Run the existing `npm run refresh-menu` command to update all nine supported locations and publish the snapshots. Convenience stores whose listings are store descriptions are excluded; closed locations without a menu show an empty state. Berkeley’s current page does not provide an item-level Brown’s menu. The existing filenames and food IDs remain compatible with saved logs; consumption history includes all locations and remains stored on the current device.

@@ -1,11 +1,18 @@
 // Read Berkeley's hall and meal containers; never infer nutrition from a dish name.
 import {createHash} from 'node:crypto';
-export const HALLS = [
-  { id: 'cafe-3', name: 'Café 3', sourceKey: 'Cafe_3' },
-  { id: 'clark-kerr', name: 'Clark Kerr', sourceKey: 'Clark_Kerr_Campus' },
-  { id: 'crossroads', name: 'Crossroads', sourceKey: 'Crossroads' },
-  { id: 'foothill', name: 'Foothill', sourceKey: 'Foothill' },
+export const LOCATIONS = [
+  { id: 'cafe-3', name: 'Café 3', sourceKey: 'Cafe_3', kind:'dining-commons' },
+  { id: 'clark-kerr', name: 'Clark Kerr', sourceKey: 'Clark_Kerr_Campus', kind:'dining-commons' },
+  { id: 'crossroads', name: 'Crossroads', sourceKey: 'Crossroads', kind:'dining-commons' },
+  { id: 'foothill', name: 'Foothill', sourceKey: 'Foothill', kind:'dining-commons' },
+  { id: 'eateries-student-union', name: 'The Eateries at Student Union', sourceKey: 'Eateries_at_the_Student_Union', kind:'campus-restaurant' },
+  { id: 'golden-bear-cafe', name: 'The Golden Bear Café', sourceKey: 'Golden_Bear_Cafe', kind:'campus-restaurant' },
+  { id: 'local-x-design', name: 'Local x Design', sourceKey: 'Local_x_Design', kind:'campus-restaurant' },
+  { id: 'qualcomm-cafe', name: 'Qualcomm Café', sourceKey: 'Qualcomm_Cafe', kind:'campus-restaurant' },
+  { id: 'gateway-cafe', name: 'Gateway Café', sourceKey: 'Gateway_Cafe', kind:'campus-restaurant' },
 ];
+// Keep the existing export and payload field for compatibility with saved data.
+export const HALLS = LOCATIONS;
 export const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 const attrs = text => Object.fromEntries([...text.matchAll(/([\w-]+)\s*=\s*(["'])(.*?)\2/gs)].map(m => [m[1], m[3]]));
 const decode = text => text.replace(/&(#x[0-9a-f]+|#\d+|amp|quot|apos|lt|gt|nbsp);/gi, (entity, key) => {
@@ -29,7 +36,8 @@ export function parseMenu(html) {
     const parent = stack.at(-1)?.context || {};
     const context = {...parent};
     if (classes.includes('location-name')) {
-      context.hall = HALLS.find(h => (attributes.class || '').includes(h.sourceKey.replaceAll('_', ' ')));
+      const locationName=classes.filter(value=>value!=='location-name'&&!/^\d{8}$/.test(value)).join(' ');
+      context.hall = LOCATIONS.find(h => locationName===h.sourceKey.replaceAll('_', ' '));
       context.meal = undefined;
       context.station = null;
       context.stationOrder = undefined;
@@ -89,7 +97,7 @@ export function parseMenu(html) {
   const items = [...dishes.values()];
   return {
     schemaVersion:3,
-    diningHalls:HALLS.map(({id,name}) => ({id,name,itemCount:items.filter(f => f.hallId === id).length})),
+    diningHalls:LOCATIONS.map(({id,name,kind}) => ({id,name,kind,itemCount:items.filter(f => f.hallId === id).length})),
     items,
   };
 }

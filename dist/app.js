@@ -44,7 +44,7 @@ function renderWeeklyHistory() {
   $('weeklyDaysLogged').textContent=week.daysLogged+' / 7';
   $('weeklyNotice').textContent=isPreview
     ? 'Sample entries only. Nothing here changes your real history. Days run from 5 AM to 5 AM on this device.'
-    : 'Includes dining hall portions and manual foods saved on this device. Days run from 5 AM to 5 AM. Only recorded foods count; days without entries count as 0 in the average.';
+    : 'Includes dining hall and café portions, plus manual foods saved on this device. Days run from 5 AM to 5 AM. Only recorded foods count; days without entries count as 0 in the average.';
   const max=Math.max(1,...week.days.map(row=>row.total.calories));
   $('weeklyDays').innerHTML=week.days.map(row=>{
     const date=new Date(row.day+'T12:00:00'),today=row.day===state.logDay;
@@ -64,7 +64,9 @@ function renderWeeklyHistory() {
 function historyRecord(entry) {
   const saved=typeof entry==='string'?{id:entry}:entry;
   const food=foods.find(f=>f.id===saved.id);
-  const hallNames={'cafe-3':'Café 3','clark-kerr':'Clark Kerr','crossroads':'Crossroads','foothill':'Foothill'};
+  const hallNames={'cafe-3':'Café 3','clark-kerr':'Clark Kerr','crossroads':'Crossroads','foothill':'Foothill',
+    'golden-bear-cafe':'The Golden Bear Café','gateway-cafe':'Gateway Café','local-x-design':'Local x Design',
+    'qualcomm-cafe':'Qualcomm Café','eateries-student-union':'The Eateries at Student Union'};
   return {...saved,name:saved.name||food?.name||'Previously recorded food',
     diningHall:saved.diningHall||hallNames[saved.hallId]||food?.diningHall||'Dining hall',
     nutrition:saved.nutrition||food};
@@ -77,7 +79,7 @@ function renderFoodHistory() {
   const dateLabel=historyDate;
   renderWeeklyHistory();
   $('historyTitle').textContent=isPreview?'Preview food history':'Food history';
-  $('historyNotice').textContent=isPreview?'Sample entries only. Preview history resets on reload and never changes your real records.':'Dining hall portions and manual foods, saved on this device. Daily totals reset at 5 AM; past days stay here. New dining hall entries use nutrition published by Berkeley. Older entries keep their saved estimates.';
+  $('historyNotice').textContent=isPreview?'Sample entries only. Preview history resets on reload and never changes your real records.':'Dining hall and café portions, plus manual foods, saved on this device. Daily totals reset at 5 AM; past days stay here. New menu entries use nutrition published by Berkeley. Older entries keep their saved estimates.';
   $('historyDay').innerHTML=days.map(value=>'<option value="'+escapeHtml(value)+'">'+(value===state.logDay?'Today · ':'')+escapeHtml(dateLabel(value))+'</option>').join('');
   $('historyDay').value=day;
   const entries=CalFuelHistory.entries(state,day),total=CalFuelPortions.total(entries,foods);
@@ -192,7 +194,7 @@ function setupMealSchedule() {
   const defaults=CalFuelSchedule.defaultShares(meals);
   const saved=state.mealSchedules[layout] || {};
   $('schedule').innerHTML=meals.map(meal=>`<label><input type="checkbox" data-meal="${meal}" ${saved[meal]?.enabled===false?'':'checked'}/> ${meal} <input aria-label="${meal} percentage" class="meal-share" data-share="${meal}" type="number" value="${Number.isFinite(saved[meal]?.share)?saved[meal].share:defaults[meal]}" min="0" max="100" step="5"/>%</label>`).join('');
-  $('scheduleNote').textContent=meals.length?'Published meals for this hall: '+meals.join(', ')+'. Only these meals are included; enabled meals must total 100%.':'No meal services are published for this hall in the current snapshot. Choose another hall or refresh the menu.';
+  $('scheduleNote').textContent=meals.length?'Published meals for this location: '+meals.join(', ')+'. Only these meals are included; enabled meals must total 100%.':'No meal services are published for this location in the current snapshot. Choose another location or refresh the menu.';
   const currentFilter=$('mealFilter').value;
   $('mealFilter').innerHTML='<option value="all">All meals</option>'+meals.map(m=>`<option>${m}</option>`).join('');
   $('mealFilter').value=meals.includes(currentFilter)?currentFilter:'all';
@@ -216,20 +218,30 @@ function renderHall() {
   const servingLabel=servingDate?new Date(servingDate+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'date unavailable';
   $('menuInfo').textContent = hallName() + ' · menu for '+servingLabel+' · ' + count + ' dishes · updated ' + date + ' · '+hallFoods().filter(CalFuelPortions.hasNutrition).length+' with Berkeley nutrition';
   $('hallStatus').textContent = count
-    ? 'Menu and plan choices are limited to ' + hallName() + '. Your daily food log includes all halls.'
-    : 'No menu was published for ' + hallName() + ' in this snapshot. Choose another hall or refresh the menu.';
+    ? 'Menu and plan choices are limited to ' + hallName() + '. Your daily food log includes all locations.'
+    : 'No menu was published for ' + hallName() + ' in this snapshot. Choose another location or refresh the menu.';
+  const restaurant=menuSnapshot.diningHalls.find(h=>h.id===state.hallId)?.kind==='campus-restaurant';
+  $('locationNotice').hidden=!restaurant;
+  $('locationNotice').textContent=restaurant?'Nutrition is per listed food and serving. For a custom bowl, record its base, protein, sides, and sauces separately.':'';
   if(isPreview){
     $('menuInfo').textContent=`Sample ${previewMode} menu · ${count} fictional dishes · estimated nutrition`;
     $('hallStatus').textContent='Sample Café 3 menu for testing only. Your real dining hall, selections, and food log are unchanged.';
   }
+}
+function locationOptions(locations) {
+  const groups=[['dining-commons','Dining commons'],['campus-restaurant','Campus cafés & restaurants']];
+  return groups.map(([kind,label])=>{
+    const list=locations.filter(location=>(location.kind||'dining-commons')===kind);
+    return list.length?'<optgroup label="'+escapeHtml(label)+'">'+list.map(location=>
+      '<option value="'+escapeHtml(location.id)+'">'+escapeHtml(location.name)+'</option>').join('')+'</optgroup>':'';
+  }).join('');
 }
 function setupDiningHalls(menu) {
   menuSnapshot = menu;
   menuSnapshot.diningHalls ||= [{id:'cafe-3',name:'Café 3'}];
   foods.forEach(f => { f.hallId ||= 'cafe-3'; f.diningHall ||= 'Café 3'; f.meals ||= [f.meal]; });
   if (!menuSnapshot.diningHalls.some(h => h.id === state.hallId)) state.hallId = 'cafe-3';
-  $('hallFilter').innerHTML = menuSnapshot.diningHalls.map(h =>
-    '<option value="' + escapeHtml(h.id) + '">' + escapeHtml(h.name) + '</option>').join('');
+  $('hallFilter').innerHTML = locationOptions(menuSnapshot.diningHalls);
   $('hallFilter').value = state.hallId;
   $('hallFilter').onchange = () => {
     state.hallId = $('hallFilter').value;

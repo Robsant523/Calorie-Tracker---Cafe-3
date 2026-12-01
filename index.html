@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>CalFuel — Berkeley dining tracker</title><link rel="stylesheet" href="style.css?v=6"/><link rel="stylesheet" href="plan.css?v=2"/><link rel="stylesheet" href="targets.css?v=1"/><link rel="stylesheet" href="dining-halls.css?v=3"/><link rel="stylesheet" href="portions.css?v=3"/><link rel="stylesheet" href="menu-preview.css?v=1"/><link rel="stylesheet" href="manual-entry.css?v=2"/><link rel="stylesheet" href="food-history.css?v=2"/></head><body>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>CalFuel — Berkeley dining tracker</title><link rel="stylesheet" href="style.css?v=6"/><link rel="stylesheet" href="plan.css?v=2"/><link rel="stylesheet" href="targets.css?v=1"/><link rel="stylesheet" href="dining-halls.css?v=4"/><link rel="stylesheet" href="portions.css?v=3"/><link rel="stylesheet" href="menu-preview.css?v=1"/><link rel="stylesheet" href="manual-entry.css?v=2"/><link rel="stylesheet" href="food-history.css?v=2"/></head><body>
 <header><div><p class="eyebrow">UC BERKELEY DINING</p><h1>CalFuel</h1></div><a href="https://dining.berkeley.edu/menus/" target="_blank" rel="noreferrer">Official menu ↗</a></header>
 <main>
   <section class="menu-preview" id="menuPreview" aria-labelledby="previewTitle" hidden>
@@ -11,15 +11,16 @@
       <a data-preview-mode="weekend" href="?preview=weekend">Weekend preview</a>
     </nav>
   </section>
-  <section class="hall-selector" aria-label="Dining hall">
+  <section class="hall-selector" aria-label="Dining location">
     <label for="hallFilter">Where are you eating?</label>
     <select id="hallFilter"><option value="cafe-3">Café 3</option></select>
-    <p id="hallStatus" role="status">Choose a dining hall to see its menu and plan your meals.</p>
+    <p id="hallStatus" role="status">Choose a dining hall or campus café to see its menu and plan your meals.</p>
     <a class="browse-menu-link" href="#menuTitle">Search the menu ↓</a>
     <button id="refreshMenu" type="button">Check for menu updates</button>
     <p id="menuRefreshStatus" role="status" aria-live="polite"></p>
+    <p id="locationNotice" hidden></p>
   </section>
-  <section class="hero"><div><p class="eyebrow">TODAY'S PLAN</p><h2>Hit your macros<br/>without guessing.</h2><p class="sub">Build a realistic plate from your dining hall, track it, then tune the next meal.</p></div><div class="target-form"><p class="eyebrow">DAILY TARGETS</p><div class="target-mode"><label><input type="radio" name="targetMode" value="calories"/> Start with calories</label><label><input type="radio" name="targetMode" value="macros"/> Start with macros</label></div><div class="inputs"><label>Calories<input id="calorieGoal" type="number" value="2200" min="1"/></label><label>Protein<input id="proteinGoal" type="number" value="160" min="0"/></label><label>Carbs<input id="carbGoal" type="number" value="240" min="0"/></label><label>Fat<input id="fatGoal" type="number" value="70" min="0"/></label></div><p id="targetGuidance" class="target-guidance"></p><div id="macroBreakdown" class="macro-breakdown"></div><button id="saveGoals">Update targets</button></div></section>
+  <section class="hero"><div><p class="eyebrow">TODAY'S PLAN</p><h2>Hit your macros<br/>without guessing.</h2><p class="sub">Choose foods from campus dining halls and cafés, track what you eat, then tune the next meal.</p></div><div class="target-form"><p class="eyebrow">DAILY TARGETS</p><div class="target-mode"><label><input type="radio" name="targetMode" value="calories"/> Start with calories</label><label><input type="radio" name="targetMode" value="macros"/> Start with macros</label></div><div class="inputs"><label>Calories<input id="calorieGoal" type="number" value="2200" min="1"/></label><label>Protein<input id="proteinGoal" type="number" value="160" min="0"/></label><label>Carbs<input id="carbGoal" type="number" value="240" min="0"/></label><label>Fat<input id="fatGoal" type="number" value="70" min="0"/></label></div><p id="targetGuidance" class="target-guidance"></p><div id="macroBreakdown" class="macro-breakdown"></div><button id="saveGoals">Update targets</button></div></section>
   <section class="dashboard"><div class="progress-card"><div class="ring" id="calorieRing"><span id="caloriesTotal">0</span><small>of <b id="calorieGoalLabel">2200</b> kcal</small></div><div><p class="eyebrow" id="dailyTotalLabel">DAILY TOTAL</p><h3 id="statusLine">Start building your day.</h3><p class="muted">Your food log resets at 5 AM on this device.</p></div></div><div class="macro-grid" id="macroGrid"></div></section>
   <section class="weekly-section" aria-labelledby="weeklyTitle">
     <div class="history-heading"><div><p class="eyebrow">WEEKLY CALORIES</p><h2 id="weeklyTitle">Your past 7 days</h2></div><p id="weeklyRange" class="muted"></p></div>
@@ -71,7 +72,7 @@
     <div class="day-plan-options">
       <label for="planChoiceMode">How should we use your choices?</label>
       <select id="planChoiceMode"><option value="fill">My choices + fill missing categories</option><option value="selected">Only my selected foods</option></select>
-      <p class="muted">Every selected food is included in its enabled meal. Optional additions use foods offered at that dining hall and meal, favoring more of the missing macro per calorie.</p>
+      <p class="muted">Every selected food is included in its enabled meal. Optional additions use foods offered at that location and meal, favoring more of the missing macro per calorie.</p>
       <details><summary>How portions are calculated</summary><p class="muted">Portions are fitted to calories, protein, carbs, and fat together. Each chosen food gets at least ¼ published serving; each dish is capped at 4 published servings. Foods without published nutrition or a serving weight cannot be included in gram plans. Weights are rounded to whole grams. Some combinations cannot meet every target—the plan shows the remaining differences. This is a macro-planning tool, not a guarantee of a nutritionally complete diet.</p></details>
     </div>
     <p class="muted" id="scheduleNote"></p><div class="schedule" id="schedule"></div>
@@ -94,4 +95,4 @@
     </div>
     <div id="foods" class="food-grid"></div>
   </section>
-</main><footer>General macro guidance is a planning starting point, not medical advice. Menu names and per-serving nutrition sourced from UC Berkeley Dining. Calculated portions scale the published serving size. Berkeley notes that recipes, portions, and nutrition can vary; confirm with the dining hall when precision matters.</footer><script src="data/cafe3-menu.js?v=9"></script><script src="portions.js?v=3"></script><script src="meal-schedule.js?v=2"></script><script src="menu-preview.js?v=2"></script><script src="full-day-plan.js?v=2"></script><script src="food-history.js?v=2"></script><script src="manual-entry.js?v=2"></script><script src="menu-loader.js?v=1"></script><script src="menu-browse.js?v=1"></script><script src="app.js?v=24"></script><script src="targets-interactions.js?v=1"></script></body></html>
+</main><footer>General macro guidance is a planning starting point, not medical advice. Menu names and per-serving nutrition sourced from UC Berkeley Dining. Calculated portions scale the published serving size. Berkeley notes that recipes, portions, and nutrition can vary; confirm with the dining hall when precision matters.</footer><script src="data/cafe3-menu.js?v=9"></script><script src="portions.js?v=3"></script><script src="meal-schedule.js?v=2"></script><script src="menu-preview.js?v=2"></script><script src="full-day-plan.js?v=2"></script><script src="food-history.js?v=2"></script><script src="manual-entry.js?v=2"></script><script src="menu-loader.js?v=1"></script><script src="menu-browse.js?v=1"></script><script src="app.js?v=25"></script><script src="targets-interactions.js?v=1"></script></body></html>
