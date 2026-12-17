@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>CalFuel — Berkeley dining tracker</title><link rel="stylesheet" href="style.css?v=6"/><link rel="stylesheet" href="plan.css?v=2"/><link rel="stylesheet" href="targets.css?v=1"/><link rel="stylesheet" href="dining-halls.css?v=4"/><link rel="stylesheet" href="portions.css?v=3"/><link rel="stylesheet" href="menu-preview.css?v=1"/><link rel="stylesheet" href="manual-entry.css?v=2"/><link rel="stylesheet" href="food-history.css?v=2"/></head><body>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>CalFuel — Berkeley dining tracker</title><link rel="stylesheet" href="style.css?v=6"/><link rel="stylesheet" href="plan.css?v=2"/><link rel="stylesheet" href="targets.css?v=1"/><link rel="stylesheet" href="dining-halls.css?v=4"/><link rel="stylesheet" href="portions.css?v=3"/><link rel="stylesheet" href="menu-preview.css?v=1"/><link rel="stylesheet" href="manual-entry.css?v=2"/><link rel="stylesheet" href="food-history.css?v=3"/></head><body>
 <header><div><p class="eyebrow">UC BERKELEY DINING</p><h1>CalFuel</h1></div><a href="https://dining.berkeley.edu/menus/" target="_blank" rel="noreferrer">Official menu ↗</a></header>
 <main>
   <section class="menu-preview" id="menuPreview" aria-labelledby="previewTitle" hidden>
@@ -63,6 +63,18 @@
     <div id="foodHistory"></div>
     <p id="historyStatus" role="status" aria-live="polite"></p>
   </section>
+  <section class="history-section" aria-labelledby="insightsTitle">
+    <div class="history-heading"><div><p class="eyebrow">FROM YOUR FOOD LOG</p><h2 id="insightsTitle">Eating history</h2></div>
+      <label class="history-day">Time range<select id="insightInterval"><option value="all">Since I started</option><option value="7d">Last week</option><option value="14d">Last 2 weeks</option><option value="1m">Last month</option><option value="2m">Last 2 months</option><option value="3m">Last 3 months</option><option value="6m">Last 6 months</option><option value="12m">Last 12 months</option></select></label>
+    </div>
+    <p id="insightSummary" class="muted" role="status"></p>
+    <div class="insight-columns"><div><h3>Most eaten foods</h3>
+      <label class="history-day">Rank by<select id="insightMetric"><option value="count">Times recorded</option><option value="grams">Total grams eaten</option><option value="calories">Total calories eaten</option></select></label>
+      <ol id="foodRanking"></ol><p class="muted" id="metricNote"></p>
+    </div><div><h3>Recorded days</h3><div id="archiveDays"></div>
+      <div class="archive-navigation"><button type="button" id="archiveNewer">Newer days</button><button type="button" id="archiveOlder">Older days</button></div>
+    </div></div>
+  </section>
   <section class="plan-section">
     <div class="section-heading">
       <div><p class="eyebrow">PLAN YOUR WHOLE DAY</p><h2 id="planTitle">Your dining hall plan</h2>
@@ -95,4 +107,4 @@
     </div>
     <div id="foods" class="food-grid"></div>
   </section>
-</main><footer>General macro guidance is a planning starting point, not medical advice. Menu names and per-serving nutrition sourced from UC Berkeley Dining. Calculated portions scale the published serving size. Berkeley notes that recipes, portions, and nutrition can vary; confirm with the dining hall when precision matters.</footer><script src="data/cafe3-menu.js?v=9"></script><script src="portions.js?v=3"></script><script src="meal-schedule.js?v=2"></script><script src="menu-preview.js?v=2"></script><script src="full-day-plan.js?v=2"></script><script src="food-history.js?v=2"></script><script src="manual-entry.js?v=2"></script><script src="menu-loader.js?v=1"></script><script src="menu-browse.js?v=1"></script><script src="app.js?v=25"></script><script src="targets-interactions.js?v=1"></script></body></html>
+</main><footer>General macro guidance is a planning starting point, not medical advice. Menu names and per-serving nutrition sourced from UC Berkeley Dining. Calculated portions scale the published serving size. Berkeley notes that recipes, portions, and nutrition can vary; confirm with the dining hall when precision matters.</footer><script src="data/cafe3-menu.js?v=9"></script><script src="portions.js?v=3"></script><script src="meal-schedule.js?v=2"></script><script src="menu-preview.js?v=2"></script><script src="full-day-plan.js?v=2"></script><script src="food-history.js?v=2"></script><script src="manual-entry.js?v=2"></script><script src="menu-loader.js?v=1"></script><script src="menu-browse.js?v=1"></script><script src="history-insights.js?v=1"></script><script src="app.js?v=26"></script><script src="targets-interactions.js?v=1"></script></body></html>

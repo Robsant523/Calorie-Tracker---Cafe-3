@@ -129,7 +129,7 @@ function setupManualEntry() {
   };
   preview();
 }
-function renderDashboard(){const t=totals(),g=state.goals,p=Math.min(100,Math.round(t.calories/g.calories*100));$('caloriesTotal').textContent=Math.round(t.calories);$('calorieGoalLabel').textContent=g.calories;$('calorieRing').style.background=`conic-gradient(var(--orange) ${p*3.6}deg,#e9eee6 0deg)`;$('statusLine').textContent=t.calories?`${Math.round(Math.max(g.calories-t.calories,0))} kcal left today.`:'Start building your day.';$('macroGrid').innerHTML=[['Protein','protein'],['Carbs','carbs'],['Fat','fat']].map(([l,k])=>`<div class="macro"><b>${Number(t[k].toFixed(1))}<small>g</small></b><span>${l} · ${g[k]}g goal</span></div>`) .join('');renderFoodHistory()}
+function renderDashboard(){const t=totals(),g=state.goals,p=Math.min(100,Math.round(t.calories/g.calories*100));$('caloriesTotal').textContent=Math.round(t.calories);$('calorieGoalLabel').textContent=g.calories;$('calorieRing').style.background=`conic-gradient(var(--orange) ${p*3.6}deg,#e9eee6 0deg)`;$('statusLine').textContent=t.calories?`${Math.round(Math.max(g.calories-t.calories,0))} kcal left today.`:'Start building your day.';$('macroGrid').innerHTML=[['Protein','protein'],['Carbs','carbs'],['Fat','fat']].map(([l,k])=>`<div class="macro"><b>${Number(t[k].toFixed(1))}<small>g</small></b><span>${l} · ${g[k]}g goal</span></div>`) .join('');renderFoodHistory();renderInsights()}
 function renderTargetForm() {
   const mode=state.targetMode;
   $('calorieGoal').disabled=mode==='macros';
@@ -405,8 +405,42 @@ function setupMenuUpdates() {
   });
   setInterval(()=>{if(!document.hidden)refreshMenuSnapshot();},5*60*1000);
 }
+let archivePage=0;
+function renderInsights(){
+  const interval=$('insightInterval').value,metric=$('insightMetric').value;
+  const result=CalFuelInsights.summarize(state,foods,interval,metric);
+  const first=result.since || result.days.at(-1)?.day;
+  $('insightSummary').textContent=result.count?historyDate(first)+' – '+historyDate(state.logDay)+' · '+result.count+' portions across '+result.days.length+' recorded days.':'No foods recorded in this interval.';
+  const rank=$('foodRanking');rank.replaceChildren();
+  for(const item of result.ranking.slice(0,10)){
+    const li=document.createElement('li'),amount=document.createElement('strong');
+    amount.textContent=historyNumber(item[metric])+(metric==='grams'?' g':metric==='calories'?' calories':item.count===1?' time':' times');
+    li.append(document.createTextNode(item.name+' '),amount);rank.append(li);
+  }
+  const missing=metric==='grams'?result.missingWeight:metric==='calories'?result.missingCalories:0;
+  $('metricNote').textContent=result.count?'Top '+Math.min(10,result.ranking.length)+' foods. Matching names are grouped across locations.'+
+    (missing?' '+missing+' portions omitted because '+(metric==='grams'?'weight':'calories')+' was unavailable.':''):'';
+  const size=7;
+  archivePage=Math.max(0,Math.min(archivePage,Math.ceil(result.days.length/size)-1));
+  const list=$('archiveDays');list.replaceChildren();
+  for(const row of result.days.slice(archivePage*size,(archivePage+1)*size)){
+    const link=document.createElement('a'),summary=document.createElement('span');
+    link.href='#historyTitle';link.textContent=historyDate(row.day)+' · '+row.count+(row.count===1?' portion':' portions');
+    summary.textContent=row.names.join(', ');link.append(summary);
+    link.onclick=()=>{selectedHistoryDay=row.day===state.logDay?null:row.day;renderFoodHistory();};
+    list.append(link);
+  }
+  $('archiveNewer').hidden=archivePage===0;
+  $('archiveOlder').hidden=(archivePage+1)*size>=result.days.length;
+}
+function setupInsights(){
+  $('insightInterval').onchange=()=>{archivePage=0;renderInsights();};
+  $('insightMetric').onchange=renderInsights;
+  $('archiveOlder').onclick=()=>{archivePage++;renderInsights();};
+  $('archiveNewer').onclick=()=>{archivePage--;renderInsights();};
+}
 async function init() {
-  setupPreview();setupPlanOptions();setupFoodHistory();setupManualEntry();resetDailyLog();renderDashboard();
+  setupInsights();setupPreview();setupPlanOptions();setupFoodHistory();setupManualEntry();resetDailyLog();renderDashboard();
   $('calorieGoal').value=state.goals.calories;$('proteinGoal').value=state.goals.protein;
   $('carbGoal').value=state.goals.carbs;$('fatGoal').value=state.goals.fat;
   document.querySelector(`input[name="targetMode"][value="${state.targetMode}"]`).checked=true;

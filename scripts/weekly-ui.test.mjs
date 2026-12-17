@@ -27,7 +27,7 @@ function harness(input,at=new Date(2026,10,16,12).getTime()){
   }
   const listen=(target,type,handler)=>{(listeners[target][type]||=[]).push(handler);};
   const context={
-    state,foods:[],CalFuelHistory,CalFuelPortions,isPreview:false,Date:Clock,
+    state,renderInsights(){},foods:[],CalFuelHistory,CalFuelPortions,isPreview:false,Date:Clock,
     $:field,persist(){calls.persist++;},totals:()=>CalFuelPortions.total(state.log,[]),
     window:{addEventListener:(type,handler)=>listen('window',type,handler)},
     document:{hidden:false,addEventListener:(type,handler)=>listen('document',type,handler),querySelectorAll(selector){

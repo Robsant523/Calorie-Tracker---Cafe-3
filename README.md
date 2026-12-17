@@ -16,6 +16,10 @@ Portions fit calories and all three macros together, with a minimum quarter serv
 
 Use **Enter food manually** below the daily totals for snacks, restaurant meals, or other foods outside the menu. Enter nutrition for the portion actually eaten: a name, protein, carbs, and fat in grams. Calories are optional; blank calories use protein × 4 + carbs × 4 + fat × 9, while an entered value uses the label calories as-is. Optionally enter the portion weight in grams for your records; this does not scale the entered nutrition. **Record food eaten** adds to consumed totals without changing your targets or meal plan.
 
+### Eating history and most eaten foods
+
+**Since I started** includes every stored tracking day. Choose a rolling week, two weeks, or 1–12 months to narrow the archive and rankings. **Times recorded** counts portions with matching food names. **Total grams eaten** and **Total calories eaten** sum recorded values and show how many portions lack that measure. Choose a recorded day to see individual portions and macros. These views include meals from every dining location and manual entries.
+
 ### Food history
 
 **Food history** shows dining hall portions and manual foods together, newest first, with the hall or source, time, portion weight, calories, protein, carbs, and fat. Use **Day** to view earlier days and their totals. Each recorded portion is separate, even for the same dish; **Remove** corrects only that entry. Missing weights from older entries are shown as not recorded. New dining hall entries use the published nutrition; older entries keep their previously saved estimates.
