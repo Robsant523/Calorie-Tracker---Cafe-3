@@ -415,7 +415,9 @@ function renderInsights(){
   for(const item of result.ranking.slice(0,10)){
     const li=document.createElement('li'),amount=document.createElement('strong');
     amount.textContent=historyNumber(item[metric])+(metric==='grams'?' g':metric==='calories'?' calories':item.count===1?' time':' times');
-    li.append(document.createTextNode(item.name+' '),amount);rank.append(li);
+    const row=document.createElement('div'),name=document.createElement('span');
+    row.className='ranking-row';name.textContent=item.name;
+    row.append(name,amount);li.append(row);rank.append(li);
   }
   const missing=metric==='grams'?result.missingWeight:metric==='calories'?result.missingCalories:0;
   $('metricNote').textContent=result.count?'Top '+Math.min(10,result.ranking.length)+' foods. Matching names are grouped across locations.'+
@@ -439,7 +441,20 @@ function setupInsights(){
   $('archiveOlder').onclick=()=>{archivePage++;renderInsights();};
   $('archiveNewer').onclick=()=>{archivePage--;renderInsights();};
 }
+function showRequestedView(){
+  const target=document.getElementById(location.hash.slice(1));
+  const history=target===$('history') || (target && $('historyView').contains(target));
+  $('trackerView').hidden=Boolean(history);
+  $('historyView').hidden=!history;
+  const active=history?$('history'):$('tracker');
+  const inactive=history?$('tracker'):$('history');
+  active.setAttribute('aria-current','page');
+  inactive.removeAttribute('aria-current');
+  // The browser may have tried to jump while the destination was hidden.
+  if(target)target.scrollIntoView({block:'start'});
+}
 async function init() {
+  showRequestedView();window.addEventListener('hashchange',showRequestedView);
   setupInsights();setupPreview();setupPlanOptions();setupFoodHistory();setupManualEntry();resetDailyLog();renderDashboard();
   $('calorieGoal').value=state.goals.calories;$('proteinGoal').value=state.goals.protein;
   $('carbGoal').value=state.goals.carbs;$('fatGoal').value=state.goals.fat;

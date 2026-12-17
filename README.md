@@ -18,7 +18,7 @@ Use **Enter food manually** below the daily totals for snacks, restaurant meals,
 
 ### Eating history and most eaten foods
 
-**Since I started** includes every stored tracking day. Choose a rolling week, two weeks, or 1–12 months to narrow the archive and rankings. **Times recorded** counts portions with matching food names. **Total grams eaten** and **Total calories eaten** sum recorded values and show how many portions lack that measure. Choose a recorded day to see individual portions and macros. These views include meals from every dining location and manual entries.
+Open **Eating history** beside **Tracker** at the top of the page. **Since I started** includes every stored tracking day. Choose a rolling week, two weeks, or 1–12 months to narrow the archive and rankings. **Times recorded** counts portions with matching food names. **Total grams eaten** and **Total calories eaten** sum recorded values and show how many portions lack that measure. Choose a recorded day to see individual portions and macros. These views include meals from every dining location and manual entries.
 
 ### Food history
 
